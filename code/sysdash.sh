@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Dossier où se trouve ce script (permet de trouver code/exemples où qu'on le lance)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   echo "Usage: $0 [--help]"
@@ -72,48 +74,71 @@ monitor() {
     read -rsn1 -t 2 touche
     case $touche in
       q) break ;;
-      m) tri=mem ;;
+      m) tri=mem ;;  
       p) tri=pid ;;
       n) tri=nom ;;
     esac
   done
 }
 
-
-# ============================================================
-# JALON 3 : analyse_logs
-# ============================================================
+# Analyse un log web (format Apache/Nginx) : IP, codes HTTP, erreurs 404
 analyse_logs() {
-    local LOG_FILE="$1"
+  local log_file="${1:-$SCRIPT_DIR/exemples/access.log}"
+  local total unique_ip n404
 
-    if [ -z "$LOG_FILE" ]; then
-        LOG_FILE="access.log"
-    fi
+  if [[ ! -f $log_file ]]; then
+    echo "Fichier de log introuvable : $log_file" >&2
+    return 1
+  fi
 
-    if [ ! -f "$LOG_FILE" ]; then
-        echo "Fichier de log introuvable : $LOG_FILE"
-        echo "Utilisation : ./code/sysdash.sh analyse_logs <fichier.log>"
-        return 1
-    fi
+  echo "=== Analyse du log : $log_file ==="
+  echo
 
-    echo "=== Analyse du log : $LOG_FILE ==="
-    echo ""
+  total=$(wc -l < "$log_file")
+  echo "Total de lignes : $total"
+  echo
 
-    local TOTAL=$(wc -l < "$LOG_FILE")
-    echo "Total de lignes : $TOTAL"
-    echo ""
+  echo "Top 10 des IP :"
+  sed -E 's/^([0-9.]+) .*/\1/' "$log_file" | sort | uniq -c | sort -rn | head -10 \
+    | awk '{printf "   %4d  %s\n", $1, $2}'
+  echo
 
-    echo "Top 10 des IP :"
-    awk '{print $1}' "$LOG_FILE" | sort | uniq -c | sort -rn | head -10 | awk '{printf "   %4d  %s\n", $1, $2}'
-    echo ""
+  unique_ip=$(awk '{print $1}' "$log_file" | sort -u | wc -l)
+  echo "Nombre d'IP uniques : $unique_ip"
+  echo
 
-    local UNIQUE_IP=$(awk '{print $1}' "$LOG_FILE" | sort -u | wc -l)
-    echo "Nombre d'IP uniques : $UNIQUE_IP"
-    echo ""
+  echo "Codes HTTP les plus fréquents :"
+  awk '{print $9}' "$log_file" | grep -E '^[0-9]{3}$' | sort | uniq -c | sort -rn | head -5 \
+    | awk '{printf "   %4d  %s\n", $1, $2}'
+  echo
 
-    echo "Codes HTTP les plus frequents :"
-    awk '{print $9}' "$LOG_FILE" | grep -E '^[0-9]{3}$' | sort | uniq -c | sort -rn | head -5 | awk '{printf "   %4d  %s\n", $1, $2}'
+  n404=$(awk '$9 == 404' "$log_file" | wc -l)
+  echo "Erreurs 404 : $n404"
+  awk '$9 == 404 {print $7}' "$log_file" | sort | uniq -c | sort -rn | head -5 \
+    | awk '{printf "   %4d  %s\n", $1, $2}'
 }
+
+# Compte les échecs de connexion SSH et affiche les IP les plus fréquentes
+auth_failures() {
+  local f="$1"
+if [[ -z $f ]]; then
+  # vrai log système s'il est lisible, sinon le fichier d'exemple
+  if [[ -r /var/log/auth.log ]]; then
+    f=/var/log/auth.log
+  else
+    f="$SCRIPT_DIR/exemples/auth_test.log"
+  fi
+fi
+  if [[ ! -r $f ]]; then
+    echo "Fichier illisible ou absent : $f (essayez avec sudo)" >&2
+    return 1
+  fi
+  echo "Échecs d'authentification : $(grep -c 'Failed password' "$f")"
+  grep 'Failed password' "$f" | grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' \
+    | sort | uniq -c | sort -rn | head -5
+}
+
+
 audit()        { echo "[Audit] à faire"; }
 
 menu() {
@@ -123,7 +148,11 @@ menu() {
     read -rp "Choix : " c
     case $c in
       1) monitor ;;
-      2) analyse_logs ;;
+      2) read -rp "Fichier log web [exemples/access.log] : " f
+         analyse_logs "$f"
+         echo
+         read -rp "Fichier auth [auth.log ou exemple] : " a
+         auth_failures "$a" ;;
       3) audit ;;
       4) echo "Au revoir"; break ;;
       *) echo "Choix invalide" >&2 ;;

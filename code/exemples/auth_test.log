@@ -1,0 +1,4 @@
+Dec  1 10:00:01 pc sshd[101]: Failed password for root from 10.0.0.5 port 4242 ssh2
+Dec  1 10:00:05 pc sshd[102]: Failed password for admin from 10.0.0.5 port 4243 ssh2
+Dec  1 10:01:10 pc sshd[103]: Failed password for invalid user bob from 172.16.0.9 port 4300 ssh2
+Dec  1 10:02:00 pc sshd[104]: Accepted password for oumar from 192.168.1.10 port 4400 ssh2
