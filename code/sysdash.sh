@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 # Dossier où se trouve ce script (permet de trouver code/exemples où qu'on le lance)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Jalon 5 - Sortie propre en cas de signal
+arreter() {
+  printf '\nArrêt de sysdash.\n' >&2
+  exit "$1"
+}
 
+trap 'arreter 130' SIGINT
+trap 'arreter 143' SIGTERM
 usage() {
   echo "Usage: $0 [--help]"
   echo "Tableau de bord système : moniteur, logs, audit."
@@ -59,7 +66,7 @@ list_processes() {
 
 # Moniteur système : se rafraîchit toutes les ~2 s, touches pour trier ou quitter
 monitor() {
-  local tri=mem touche l1 l5 l15
+  local tri=mem touche l1 l5 l15 statut
   while true; do
     clear
     echo "=== Moniteur système ($(date +%T)) ==="
@@ -71,7 +78,14 @@ monitor() {
     list_processes "$tri"
     echo
     echo "[m] tri mémoire  [p] tri PID  [n] tri nom  [q] retour au menu"
+    # Jalon 5 - Revenir au menu si l'entrée est fermée
     read -rsn1 -t 2 touche
+    statut=$?
+    
+    if [[ $statut -eq 1 ]]; then
+      return 0
+    fi
+    
     case $touche in
       q) break ;;
       m) tri=mem ;;  
@@ -90,7 +104,11 @@ analyse_logs() {
     echo "Fichier de log introuvable : $log_file" >&2
     return 1
   fi
-
+  # Jalon 5 - Vérifier la lecture avant de lancer l'analyse
+  if [[ ! -r $log_file ]]; then
+    echo "Fichier de log illisible : $log_file" >&2
+    return 1
+  fi
   echo "=== Analyse du log : $log_file ==="
   echo
 
@@ -145,14 +163,15 @@ menu() {
   while true; do
     echo
     echo "1) Moniteur  2) Logs  3) Audit  4) Quitter"
-    read -rp "Choix : " c
+    # Jalon 5 - Quitter le menu si l'entrée est fermée
+    read -rp "Choix : " c || return 0
     case $c in
       1) monitor ;;
-      2) read -rp "Fichier log web [exemples/access.log] : " f
-         analyse_logs "$f"
-         echo
-         read -rp "Fichier auth [auth.log ou exemple] : " a
-         auth_failures "$a" ;;
+      2) read -rp "Fichier log web [exemples/access.log] : " f || return 0
+      analyse_logs "$f" || continue
+      echo
+      read -rp "Fichier auth [auth.log ou exemple] : " a || return 0
+      auth_failures "$a" || continue ;; 
       3) audit ;;
       4) echo "Au revoir"; break ;;
       *) echo "Choix invalide" >&2 ;;
