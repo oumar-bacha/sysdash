@@ -171,3 +171,8 @@ sysdash/
 | 3 | Analyse de logs (`grep` / `sed` / `awk`) | Terminé |
 | 4 | Audit des permissions | Terminé |
 | 5 | Robustesse : erreurs, codes de retour, `trap` | Terminé |
+
+## Démonstration vidéo
+
+* [Partie 1](URL_PARTIE_1)
+* [Partie 2](URL_PARTIE_2)
