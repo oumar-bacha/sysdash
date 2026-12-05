@@ -57,14 +57,14 @@ Tapez le numéro de l'option puis `Entrée`. Un choix invalide affiche une erreu
 
 ### Option 1 : Moniteur système
 
-Affiche, avec un rafraîchissement automatique (environ toutes les 2 secondes) :
+Affiche, avec un rafraîchissement automatique (toutes les 20 secondes environ, ou aussitôt après une saisie validée) :
 
 - le **pourcentage de CPU**, calculé en lisant `/proc/stat` deux fois à 1 seconde d'écart ;
 - la **charge moyenne** (1, 5 et 15 minutes) lue dans `/proc/loadavg` ;
 - la **RAM** et le **swap** utilisés, lus dans `/proc/meminfo` ;
 - les **10 premiers processus** (PID, nom, état, mémoire résidente) lus dans `/proc/[PID]/status`.
 
-Touches : `m` tri par mémoire, `p` tri par PID, `n` tri par nom, `q` retour au menu.
+Touches (à valider avec `Entrée`) : `m` tri par mémoire, `p` tri par PID, `n` tri par nom, `q` retour au menu.
 
 ### Option 2 : Analyse de logs
 
@@ -134,6 +134,7 @@ rm code/exemples/test_faible.txt             # nettoyage
 - Le code de retour de `audit` n'est pas encore fiable : `find` renvoie `1` quand un dossier est
   illisible, pas quand il trouve un fichier dangereux.
 - L'analyse des logs suppose le format Apache/Nginx (IP en champ 1, URL en champ 7, code en champ 9).
+- Le moniteur se rafraîchit toutes les 20 secondes (délai fixe) et ses touches doivent être validées avec Entrée.
 - Certains fichiers ne sont lisibles qu'avec `sudo` (par exemple `/var/log/auth.log`).
 
 ## Concepts du cours mis en œuvre
