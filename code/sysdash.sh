@@ -227,10 +227,10 @@ menu() {
     case $c in
       1) monitor ;;
       2) read -rp "Fichier log web [exemples/access.log] : " f || return 0
-      analyse_logs "$f" || continue
+      analyse_logs "$f" 
       echo
       read -rp "Fichier auth [auth.log ou exemple] : " a || return 0
-      auth_failures "$a" || continue ;; 
+      auth_failures "$a" ;; 
       3) audit ;;
       4) echo "Au revoir"; break ;;
       *) echo "Choix invalide" >&2 ;;
