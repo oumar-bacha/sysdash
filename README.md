@@ -14,7 +14,7 @@ avec un menu et interroge le **système réel** (pas de données simulées) pour
 | Nom | Pseudo GitHub | Parties réalisées |
 |---|---|---|
 | Oumar Bacha | `oumar-bacha` |  Jalons 1 et 2 (menu, moniteur), README, creation du dépot |
-| Nom 2 | `houda-uir` | Jalons 4 et 5 (audit, robustesse), rapport | 
+| Loukkani Houda | `houda-uir` | Jalons 4 et 5 (audit, robustesse), rapport | 
 | Malak Barka | `barkamalak61-lang` | Jalon 3 (analyse de logs), vidéo de démonstration |
 
 ## Prérequis
