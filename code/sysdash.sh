@@ -79,7 +79,7 @@ monitor() {
     echo
     echo "[m] tri mémoire  [p] tri PID  [n] tri nom  [q] retour au menu"
     # Jalon 5 - Revenir au menu si l'entrée est fermée
-    read -rsn1 -t 1 touche
+    read -rsn1 -t 2 touche
     statut=$?
     
     if [[ $statut -eq 1 ]]; then
