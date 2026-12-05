@@ -185,23 +185,24 @@ audit() {
   ls -l /etc/passwd /etc/shadow 2>/dev/null
 
    echo
+  echo "Analyse en cours (recherche sur tout le disque, patientez)..."
   echo "=== Fichiers modifiables par les autres ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run \) -prune \
+  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
     -o -type f -perm -0002 -print 2>/dev/null || resultat=1
 
   echo
   echo "=== Répertoires modifiables par les autres, sans sticky bit ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run \) -prune \
+  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
     -o -type d -perm -0002 ! -perm -1000 -print 2>/dev/null || resultat=1
 
   echo
   echo "=== Fichiers SUID ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run \) -prune \
+  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
     -o -type f -perm -4000 -print 2>/dev/null || resultat=1
 
   echo
   echo "=== Fichiers SGID ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run \) -prune \
+  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
     -o -type f -perm -2000 -print 2>/dev/null || resultat=1
 
   echo
