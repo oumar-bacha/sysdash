@@ -79,7 +79,7 @@ monitor() {
     echo
     echo "[m] tri mémoire  [p] tri PID  [n] tri nom  [q] retour au menu"
     # Jalon 5 - Revenir au menu si l'entrée est fermée
-    read -rsn1 -t 1 touche
+    read -r -t 20 -p "Choix (puis Entrée) : " touche
     statut=$?
     
     if [[ $statut -eq 1 ]]; then
@@ -156,11 +156,10 @@ fi
     | sort | uniq -c | sort -rn | head -5
 }
 
-
 # Jalon 4 - Audit des comptes et des permissions
 audit() {
   local resultat=0
-  local out
+  local comptes_uid0
 
   if [[ ! -r /etc/passwd ]]; then
     echo "Impossible de lire /etc/passwd" >&2
@@ -168,45 +167,44 @@ audit() {
   fi
 
   echo "=== Comptes locaux (nom:UID:GID:shell) ==="
-  cut -d: -f1,3,4,7 /etc/passwd
+  cut -d: -f1,3,4,7 /etc/passwd || resultat=1
 
   echo
   echo "=== Comptes UID 0 autres que root ==="
-  out=$(awk -F: '$3 == 0 && $1 != "root" {print $1}' /etc/passwd)
-  if [[ -n $out ]]; then
-    echo "$out"
-    resultat=1
+  if comptes_uid0=$(awk -F: '$3 == 0 && $1 != "root" {print $1}' /etc/passwd); then
+    echo "${comptes_uid0:-Aucun}"
   else
-    echo "Aucun"
+    resultat=1
   fi
 
   echo
   echo "=== Permissions de /etc/passwd et /etc/shadow ==="
-  ls -l /etc/passwd /etc/shadow 2>/dev/null
+  ls -l /etc/passwd /etc/shadow || resultat=1
 
-   echo
-  echo "Analyse en cours (recherche sur tout le disque, patientez)..."
+  echo
   echo "=== Fichiers modifiables par les autres ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
-    -o -type f -perm -0002 -print 2>/dev/null || resultat=1
+  find /etc /usr/bin /usr/sbin "$SCRIPT_DIR" \
+    -type f -perm -0002 -print 2>/dev/null || resultat=1
 
   echo
   echo "=== Répertoires modifiables par les autres, sans sticky bit ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
-    -o -type d -perm -0002 ! -perm -1000 -print 2>/dev/null || resultat=1
+  find /etc /usr/bin /usr/sbin "$SCRIPT_DIR" \
+    -type d -perm -0002 ! -perm -1000 -print 2>/dev/null || resultat=1
 
   echo
   echo "=== Fichiers SUID ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
-    -o -type f -perm -4000 -print 2>/dev/null || resultat=1
+  find /usr/bin /usr/sbin "$SCRIPT_DIR" \
+    -type f -perm -4000 -print 2>/dev/null || resultat=1
 
   echo
   echo "=== Fichiers SGID ==="
-  find / \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /mnt \) -prune \
-    -o -type f -perm -2000 -print 2>/dev/null || resultat=1
+  find /usr/bin /usr/sbin "$SCRIPT_DIR" \
+    -type f -perm -2000 -print 2>/dev/null || resultat=1
 
   echo
-  echo "Umask actuel : $(umask)"
+  echo "=== Umask actuel ==="
+  umask || resultat=1
+
   return "$resultat"
 }
 
