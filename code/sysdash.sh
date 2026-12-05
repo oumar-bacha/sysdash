@@ -64,7 +64,7 @@ list_processes() {
   done | sort $key | head -10 | awk '{printf "%-7s %-18s %-5s %10s\n", $1, $2, $3, $4}'
 }
 
-# Moniteur système : se rafraîchit toutes les ~2 s, touches pour trier ou quitter
+# Moniteur système : se rafraîchit toutes les ~20 s, touches pour trier ou quitter
 monitor() {
   local tri=mem touche l1 l5 l15 statut
   while true; do
