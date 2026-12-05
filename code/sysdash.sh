@@ -157,7 +157,32 @@ fi
 }
 
 
-audit()        { echo "[Audit] à faire"; }
+# Jalon 4 - Audit des comptes et des permissions
+audit() {
+  echo "=== Comptes locaux ==="
+  echo "Nom:UID:GID:Shell"
+  cut -d: -f1,3,4,7 /etc/passwd || return 1
+
+  echo
+  echo "=== Permissions du dossier courant ==="
+  ls -ld . || return 1
+
+  echo
+  echo "=== Fichiers modifiables par les autres ==="
+  find . -type f -perm -0002 || return 1
+
+  echo
+  echo "=== Fichiers SUID ==="
+  find . -type f -perm -4000 || return 1
+
+  echo
+  echo "=== Fichiers SGID ==="
+  find . -type f -perm -2000 || return 1
+
+  echo
+  echo "=== Umask actuel ==="
+  umask
+}
 
 menu() {
   while true; do
