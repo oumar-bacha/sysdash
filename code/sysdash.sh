@@ -79,7 +79,7 @@ monitor() {
     echo
     echo "[m] tri mémoire  [p] tri PID  [n] tri nom  [q] retour au menu"
     # Jalon 5 - Revenir au menu si l'entrée est fermée
-    read -rsn1 -t 2 touche
+    read -rsn1 -t 1 touche
     statut=$?
     
     if [[ $statut -eq 1 ]]; then
@@ -160,29 +160,61 @@ fi
 # Jalon 4 - Audit des comptes et des permissions
 audit() {
   local resultat=0
-  echo "=== Comptes locaux ==="
-  echo "Nom:UID:GID:Shell"
-  cut -d: -f1,3,4,7 /etc/passwd || resultat=1
+  local dirs="/usr/bin /usr/sbin /etc /home"   # dossiers analysés
+  local out
+
+  if [[ ! -r /etc/passwd ]]; then
+    echo "Impossible de lire /etc/passwd" >&2
+    return 1
+  fi
+
+  echo "=== Comptes locaux (nom:UID:GID:shell) ==="
+  cut -d: -f1,3,4,7 /etc/passwd
 
   echo
-  echo "=== Permissions du dossier courant ==="
-  ls -ld . || resultat=1
+  echo "=== Comptes UID 0 autres que root ==="
+  out=$(awk -F: '$3 == 0 && $1 != "root" {print $1}' /etc/passwd)
+  if [[ -n $out ]]; then
+    echo "$out"
+    resultat=1
+  else
+    echo "Aucun"
+  fi
 
   echo
-  echo "=== Fichiers modifiables par les autres ==="
-  find . -type f -perm -0002 || resultat=1
+  echo "=== Permissions de /etc/passwd et /etc/shadow ==="
+  ls -l /etc/passwd /etc/shadow 2>/dev/null
+
+  echo
+  echo "=== Fichiers modifiables par tous ==="
+  out=$(find $dirs -type f -perm -002 2>/dev/null)
+  if [[ -n $out ]]; then
+    echo "$out"
+    resultat=1
+  else
+    echo "Aucun"
+  fi
+
+  echo
+  echo "=== Répertoires modifiables par tous, sans sticky bit ==="
+  out=$(find $dirs -type d -perm -002 ! -perm -1000 2>/dev/null)
+  if [[ -n $out ]]; then
+    echo "$out"
+    resultat=1
+  else
+    echo "Aucun"
+  fi
 
   echo
   echo "=== Fichiers SUID ==="
-  find . -type f -perm -4000 || resultat=1
+  find $dirs -type f -perm -4000 2>/dev/null
 
   echo
   echo "=== Fichiers SGID ==="
-  find . -type f -perm -2000 || resultat=1
+  find $dirs -type f -perm -2000 2>/dev/null
 
   echo
-  echo "=== Umask actuel ==="
-  umask
+  echo "Umask actuel : $(umask)"
   return "$resultat"
 }
 
