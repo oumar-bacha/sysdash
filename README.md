@@ -174,5 +174,5 @@ sysdash/
 
 ## Démonstration vidéo
 
-* [Partie 1](URL_PARTIE_1)
-* [Partie 2](URL_PARTIE_2)
+* [Partie 1](https://github.com/oumar-bacha/sysdash/releases/download/demo/Demo.partie.1.mp4)
+* [Partie 2](https://github.com/oumar-bacha/sysdash/releases/download/demo/demo.partie.2.mp4)
